@@ -64,3 +64,28 @@ class BM25Retriever:
 
         return results
 
+
+def rrf_fuse(result_lists, k, rrf_k=60):
+    fused_scores = {}
+    docs_by_pid = {}
+
+    for results in result_lists:
+        for rank, doc in enumerate(results, start=1):
+            pid = doc["pid"]
+            fused_scores[pid] = fused_scores.get(pid, 0.0) + (1.0 / (rrf_k + rank))
+
+            if pid not in docs_by_pid:
+                docs_by_pid[pid] = doc
+
+    ranked_pids = sorted(fused_scores.items(), key=lambda item: item[1], reverse=True)
+
+    fused_results = []
+    for pid, fused_score in ranked_pids[:k]:
+        doc_copy = dict(docs_by_pid[pid])
+        doc_copy["score"] = float(fused_score)
+
+        fused_results.append(doc_copy)
+
+    return fused_results
+
+
