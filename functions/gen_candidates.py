@@ -4,7 +4,6 @@ import copy
 import numpy as np
 from tqdm import tqdm
 import time
-import openai
 
 from datetime import timedelta, datetime
 from functions.common import api_query
@@ -36,14 +35,7 @@ def use_api_candidate(model, dataset, iters=1, n_articles=10, temp=0.0, start_id
     return res
 
 def normalize_answer(s):
-    chrs = [' ', ',', '.']
-    while s[0] in chrs:
-        s = s[1:]
-
-    while s[-1] in chrs:
-        s = s[:-1]
-    
-    return s
+    return s.strip(" ,.")
 
 def divide_candidates(raw_candidates):
     res = []
@@ -74,8 +66,14 @@ def handle_except(res_candidates, raw_candidates):
     for i, item in enumerate(res_candidates):
         if len(item) == 1:
             if len(item[0]) == 0:
-                idx = raw_candidates[i][0].index(f'(a)')
-                res_candidates[i] = raw_candidates[i][0][:idx]
+                # put in a list so next we do not loop character by character
+                if '(a)' in raw_candidates[i][0]:
+                    idx = raw_candidates[i][0].index('(a)')
+                    res_candidates[i] = [normalize_answer(raw_candidates[i][0][:idx])]
+
+                else:
+                    res_candidates[i] = [normalize_answer(raw_candidates[i][0])]
+                    
             elif len(item[0].split(',')) > 4:
                 print(i)
                 print(item)

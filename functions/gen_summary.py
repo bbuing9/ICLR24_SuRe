@@ -4,7 +4,6 @@ import copy
 import numpy as np
 from tqdm import tqdm
 import time
-import openai
 
 from datetime import timedelta, datetime
 from functions.common import api_query
@@ -45,7 +44,8 @@ def use_api_summary(model, dataset, choices, pred, n_articles=5, start_idx=0):
         if len(choices[i]) == 1 or choices[i][pred] == 'N/A':
             res.append('N/A')
         else:
-            query = gen_summary_mcq(dataset, choices, i, pred, n_articles)
+            # pass start_idx so it is not ignored
+            query = gen_summary_mcq(dataset, choices, i, pred, n_articles, start_idx)
             answer = api_query(model, query, 0, 1)[0]
             res.append(answer)
     return res

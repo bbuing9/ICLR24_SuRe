@@ -4,7 +4,6 @@ import copy
 import numpy as np
 from tqdm import tqdm
 import time
-import openai
 
 from datetime import timedelta, datetime
 from functions.common import api_query
@@ -86,6 +85,11 @@ def use_api_rank(model, dataset, choices, passages1, passages2):
     res = []
     
     for i, example in tqdm(enumerate(dataset)):
+        # skip if there is only one candidate or a missing summary
+        if len(choices[i]) == 1 or passages1[i] == 'N/A' or passages2[i] == 'N/A':
+            res.append(np.array([1.0, 0.0]))
+            continue
+
         rank = np.zeros(2)
 
         # To mitigate order bias of LLMs, we use the averaged results 
