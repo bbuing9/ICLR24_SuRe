@@ -58,7 +58,7 @@ def answer_one_question(question_item, args, model_name, retriever, strategy, ll
             reader_contexts = []
 
         if args.reader != "none":
-            # sure expects a list of questions and returns [[answer]]
+            # SuRe expects a list of questions and returns [[answer]]
             item = {"question": question_text, "contexts": reader_contexts}
 
             if args.reader == "closed_book":
