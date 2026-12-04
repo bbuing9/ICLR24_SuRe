@@ -146,6 +146,9 @@ class LLMClient:
         if content is None:
             content = ""
 
+        elif not isinstance(content, str):
+            content = "".join(getattr(chunk, "text", "") for chunk in content)
+
         usage = getattr(response, "usage", None)
         prompt_tokens = getattr(usage, "prompt_tokens", 0) or 0
         completion_tokens = getattr(usage, "completion_tokens", 0) or 0
