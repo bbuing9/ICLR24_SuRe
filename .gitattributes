@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ipynb text eol=lf
+*.pyc binary
+*.zip binary
+*.png binary

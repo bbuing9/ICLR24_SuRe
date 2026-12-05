@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/*
+!data/splits/
+!data/splits/**
+runs/
+cache/
+*.faiss
+*.npy
